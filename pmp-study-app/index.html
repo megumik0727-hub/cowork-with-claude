@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMP合格ナビ</title>
+<meta name="claude:search" content="PMP試験（2026年版ECO）の学習アプリ。章別の練習問題（状況判断・知識確認・複数選択・マッチング・自動生成の計算問題）、本試験と同じ配分の模擬試験、間隔反復の復習、受験準備チェックリスト、4週間の学習計画を備える。合格準備度、ドメイン別評価、レベル、連続学習日数、バッジで進み具合が見える、白黒とミントの学習ダッシュボード。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#111111,#f1f1f1);--mute:light-dark(#5c5c5c,#a9a9a9);
+ --line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#171717);
+ --mint:#b8f5d0;--mintink:light-dark(#0f3d25,#b8f5d0);--field:light-dark(#b8f5d0,#121a15);--fieldink:light-dark(#0b1f14,#e9fff1);
+ --bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#2a1413)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans JP",sans-serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:21px}h3{font-size:17px;margin-top:1.2em}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:120px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{max-width:1240px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 20px "Space Grotesk","Noto Sans JP",sans-serif;margin-right:auto}
+.logo span{background:var(--mint);color:#0b1f14;padding:0 6px;margin-left:4px}
+#lv{font-size:13px;font-weight:600}#sync{font-size:13px;color:var(--mute)}
+nav{max-width:1240px;margin:0 auto;padding:6px 16px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:10px 12px;font-size:15px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+nav a b{background:var(--ink);color:var(--bg);font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:20px 0 8px;border:1px solid var(--line)}
+.hero.slim .big{font-size:clamp(56px,9vw,96px)}
+.field{background:var(--field);color:var(--fieldink);padding:28px clamp(18px,3vw,40px)}
+.field a{color:inherit}
+.panel{padding:24px clamp(16px,3vw,36px)}
+.k{font-weight:700;margin:0;font-size:15px}
+.big{font:700 clamp(72px,13vw,140px)/1 "Space Grotesk",sans-serif;margin:6px 0 8px;letter-spacing:-.03em}
+.big small{font-size:.32em;letter-spacing:0;margin-left:4px;font-weight:500}
+.sub{margin:0 0 16px;font-size:14px;max-width:60ch}
+.msg{font-weight:600;margin:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.kpis div{display:flex;flex-direction:column}
+.kpis b{font:700 32px/1.1 "Space Grotesk",sans-serif}.kpis b small{font-size:16px;font-weight:500}
+.kpis span{font-size:13px}
+.kpis.wide{margin:16px 0}
+.band{padding:28px 0;border-bottom:1px solid var(--line)}
+.band.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.lead{max-width:70ch;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin:4px 0;display:block}
+.field .note{color:inherit;opacity:.8}
+.bar{display:block;height:10px;background:var(--soft);border:1px solid var(--line);margin:6px 0}
+.bar i{display:block;height:100%;background:var(--mintink)}
+.field .bar{background:rgba(255,255,255,.45);border-color:rgba(0,0,0,.15)}
+.bar.ink i{background:var(--ink)}.field .bar.ink i{background:var(--fieldink)}
+.dom{margin:14px 0}
+.dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dh span{color:var(--mute);font-size:13px}
+.rt{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid currentColor;margin-left:auto}
+.rt.at{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rt.t{background:var(--mint);color:#0b1f14;border-color:var(--mint)}
+.rt.bt{color:var(--ink)}.rt.ni{color:var(--bad)}.rt.na{color:var(--mute)}
+.field .rt{margin:0;display:inline-block}
+.lvbox{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.ch{border:1px solid var(--line);padding:14px}
+.chn{display:flex;gap:12px;align-items:flex-start}
+.chn .no{font:700 22px/1 "Space Grotesk",sans-serif;min-width:2.2em}
+.chn div{flex:1}.chn b{display:block;font-size:15px;line-height:1.4}
+.chn strong{font:700 22px "Space Grotesk",sans-serif}
+.ch button{margin-top:8px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;justify-content:start;overflow-x:auto;padding:4px 0}
+.heat i{width:14px;height:14px;background:var(--soft);border:1px solid var(--line)}
+.heat .h1{background:color-mix(in srgb,var(--mintink) 35%,transparent)}.heat .h2{background:color-mix(in srgb,var(--mintink) 65%,transparent)}.heat .h3{background:var(--mintink)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bd{border:1px dashed var(--line);padding:8px 10px;color:var(--mute)}
+.bd b{display:block;font-size:14px}.bd span{font-size:12px;line-height:1.4;display:block}
+.bd.got{border:1px solid var(--ink);color:var(--ink);background:var(--mint)}.bd.got{color:#0b1f14}
+button,.btn{font:600 15px Inter,"Noto Sans JP",sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--ink);color:var(--bg)}
+.field button{border-color:var(--fieldink);background:transparent;color:var(--fieldink)}.field button.pri{background:var(--fieldink);color:var(--field)}
+button.ghost{border-color:var(--line)}button.on{background:var(--mint);color:#0b1f14}
+.sm{min-height:36px;padding:4px 12px;font-size:14px}
+:focus-visible{outline:3px solid #2b7a4b;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:16px 0}
+.form label,.inl{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+.inl{flex-direction:row;align-items:center;gap:8px;margin-top:14px}
+select,input[type=date],input[type=number]{font:16px Inter,"Noto Sans JP",sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);max-width:100%}
+input[type=number]{width:9em}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.quiz{max-width:860px}
+.qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qtop b{margin-right:auto}
+.timer{font:700 22px "Space Grotesk",sans-serif}
+.qh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 6px;font-size:13px}
+.qh>span:first-child{font-weight:700;margin-right:6px}
+.tag{font-size:12px;border:1px solid var(--line);padding:1px 8px;font-style:normal;color:var(--mute)}
+.tag.ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qt{font-size:17px;font-weight:500;line-height:1.8;margin:10px 0 16px}
+.need{font-size:14px;color:var(--mute)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px;line-height:1.6}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:#111}
+.opt .lt{font:700 15px "Space Grotesk",sans-serif;flex:none}
+.opt span:nth-of-type(2){flex:1}
+.opt em{font-style:normal;font-size:12px;font-weight:700;flex:none;white-space:nowrap}
+.opt.sel{border-color:var(--ink);background:var(--soft)}
+.opt.good{border:2px solid var(--mintink);background:color-mix(in srgb,var(--mint) 45%,var(--bg))}
+.opt.bad{border:2px solid var(--bad);background:var(--badbg)}
+.match{display:grid;gap:8px}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;border:1px solid var(--line);padding:10px 12px}
+.mr select{width:100%}
+.mr em{grid-column:1/-1;font-style:normal;font-size:13px;font-weight:600;color:var(--bad)}
+.mr.good{border:2px solid var(--mintink)}.mr.bad{border:2px solid var(--bad)}
+.fb{margin-top:16px;padding:16px 18px;border-left:6px solid var(--mintink);background:var(--soft)}
+.fb.ng{border-color:var(--bad)}
+.verdict{font:700 22px "Space Grotesk","Noto Sans JP",sans-serif;margin:0 0 6px}
+.fb.ok .verdict{color:var(--mintink)}.fb.ng .verdict{color:var(--bad)}
+.tip{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.tip b{display:block;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:22px}
+.grid button{padding:0;min-height:40px;border-color:var(--line);font-size:13px}
+.grid .ans{background:var(--ink);color:var(--bg)}.grid .fl{outline:3px solid var(--mintink);outline-offset:-3px}.grid .cur{border:3px solid var(--mintink)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.mode{flex-direction:column;align-items:flex-start;padding:18px;gap:2px;min-height:110px;text-align:left}
+.mode b{font:700 22px "Space Grotesk","Noto Sans JP",sans-serif}
+.mode:hover{background:var(--mint);color:#0b1f14}.mode:hover .note{color:#0b1f14}
+.hist{display:grid;gap:10px}
+.hist>div{display:grid;grid-template-columns:7em 4em minmax(0,1fr);gap:2px 12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.hist b{font:700 22px "Space Grotesk",sans-serif}
+.hist .bar,.hist>div>.note:last-of-type,.hist button{grid-column:1/-1}
+.hist button{justify-self:start}
+.res .rt{font-size:14px}
+details.rv{border:1px solid var(--line);padding:10px 14px;margin:8px 0}
+details.rv summary{cursor:pointer;font-weight:600;min-height:32px}
+details.rv .opts{margin-top:10px}
+.cl{display:grid;gap:8px}
+.ci{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:12px 14px;cursor:pointer}
+.ci input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:#111}
+.ci b{font-size:15px}.ci .tag{margin-left:8px;color:var(--bad);border-color:var(--bad)}
+.ci.done{background:color-mix(in srgb,var(--mint) 35%,var(--bg))}.ci.done b{text-decoration:line-through;text-decoration-color:var(--mute)}
+.plan{display:grid;gap:6px}
+.pd{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);padding:10px 12px}
+.pd label{display:flex;gap:8px;align-items:center;font:700 15px "Space Grotesk",sans-serif;cursor:pointer}
+.pd input{width:20px;height:20px;accent-color:#111}
+.pd.rest{background:var(--soft)}.pd.test{background:var(--ink);color:var(--bg)}.pd.test .note{color:var(--bg)}
+.pd.today{border:3px solid var(--mintink)}.pd.done{opacity:.55}
+.warn{border-left:6px solid var(--bad);padding:8px 12px;background:var(--badbg)}
+.facts,.mind{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.facts div,.mind div{border-top:3px solid var(--ink);padding-top:8px}
+.facts b{font:700 26px "Space Grotesk","Noto Sans JP",sans-serif;display:block}
+.mind b{display:block}.facts span,.mind span{font-size:14px;color:var(--mute)}
+.steps{padding-left:1.4em}.steps li{margin:8px 0}.steps b{display:block}.steps span{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+#toast{position:fixed;right:16px;bottom:16px;z-index:9;display:grid;gap:8px;max-width:min(380px,calc(100vw - 32px))}
+#toast div{background:var(--ink);color:var(--bg);padding:12px 16px;font-weight:600;font-size:14px;border-left:8px solid var(--mint);animation:in .25s ease-out}
+@keyframes in{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:820px){.hero,.band.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .mr{grid-template-columns:minmax(0,1fr)}.pd{grid-template-columns:minmax(0,1fr)}.kpis b{font-size:26px}.hist>div{grid-template-columns:6.5em 3.5em minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">PMP合格ナビ<span>2026</span></div><span id="lv"></span><span id="sync">読み込み中</span></div>
+  <nav id="nav" aria-label="画面の切り替え"></nav>
+</header>
+<main id="main"><p class="note" style="padding:24px 0">読み込んでいます…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="questions.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
