@@ -5,6 +5,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const CH = window.CHAPTERS, Q = window.QUESTIONS, DOM = window.DOMAINS;
 const QMAP = Object.fromEntries(Q.map(q => [q.id, q]));
 const CHMAP = Object.fromEntries(CH.map(c => [c.id, c]));
+const NOTES = window.NOTES || {};
 const pad = n => String(n).padStart(2, "0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => ymd(new Date());
@@ -19,7 +20,7 @@ const fmt = n => Number(n).toLocaleString("ja-JP");
 
 // ───────── 保存 ─────────
 const LS = "pmp-study-v1";
-const blank = () => ({ v: 1, updatedAt: 0, xp: 0, goal: 20, examDate: "", startDate: "", qs: {}, days: {}, hist: [], mocks: [], mopa: [], checks: {}, plan: {}, badges: {}, best10: 0 });
+const blank = () => ({ v: 1, updatedAt: 0, xp: 0, goal: 20, examDate: "", startDate: "", qs: {}, days: {}, hist: [], mocks: [], mopa: [], checks: {}, plan: {}, badges: {}, best10: 0, read: {}, readXp: {}, noteCh: "s1" });
 let S = blank();
 try { const raw = localStorage.getItem(LS); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
 let dbRef = null, dbOk = false, dbTimer = null;
@@ -178,8 +179,11 @@ const BADGES = [
   ["mopa", "サンプル試験に挑戦", "MoPAのサンプル試験のスコアを記録", () => S.mopa.length >= 1],
   ["check50", "準備は半分", "受験準備チェックリストを50%完了", () => checkPct() >= 50],
   ["check100", "準備万端", "受験準備チェックリストを100%完了", () => checkPct() >= 100],
+  ["read1", "教科書を1章読破", "いずれかの章の解説をすべて読む", () => CH.some(c => { const r = chRead(c.id); return r.n && r.r === r.n; })],
+  ["readall", "教科書を全章読破", "すべての章の解説を読む", () => CH.every(c => { const r = chRead(c.id); return r.r === r.n; })],
   ["review0", "復習ゼロ", "30問以上解いて、復習待ちが0件", () => totalAns() >= 30 && dueList().length === 0]
 ];
+function chRead(ch) { const L = NOTES[ch] || []; return { n: L.length, r: L.filter((_, i) => S.read[ch + "-" + i]).length }; }
 function checkBadges() { BADGES.forEach(([id, name, , f]) => { if (!S.badges[id] && f()) { S.badges[id] = Date.now(); gainXp(20); toast(`バッジ獲得：「${name}」（＋20 XP）`); } }); }
 
 let toastT;
@@ -273,15 +277,15 @@ function finishExam() {
 }
 
 // ───────── 画面描画 ─────────
-const VIEWS = ["home", "practice", "exam", "review", "check", "plan", "guide"];
-const NAV = [["home", "ホーム"], ["practice", "章別練習"], ["exam", "模擬試験"], ["review", "復習"], ["check", "受験準備"], ["plan", "学習計画"], ["guide", "試験の全体像"]];
+const VIEWS = ["home", "notes", "practice", "exam", "review", "check", "plan", "guide"];
+const NAV = [["home", "ホーム"], ["notes", "教科書"], ["practice", "章別練習"], ["exam", "模擬試験"], ["review", "復習"], ["check", "受験準備"], ["plan", "学習計画"], ["guide", "試験の全体像"]];
 let view = "home";
-function route() { const h = location.hash.slice(1); view = VIEWS.includes(h) ? h : "home"; render(); }
+function route() { const [h, arg] = location.hash.slice(1).split("/"); view = VIEWS.includes(h) ? h : "home"; if (view === "notes" && arg && CHMAP[arg.split("-")[0]]) S.noteCh = arg.split("-")[0]; render(); if (view === "notes" && arg?.includes("-")) requestAnimationFrame(() => document.getElementById("t-" + arg)?.scrollIntoView()); }
 function render() {
-  $("#nav").innerHTML = NAV.map(([k, t]) => `<a href="#${k}" class="${k === view ? "on" : ""}" ${k === view ? 'aria-current="page"' : ""}>${t}${k === "review" && dueList().length ? `<b>${dueList().length}</b>` : ""}</a>`).join("");
+  $("#nav").innerHTML = NAV.map(([k, t]) => `<a href="#${k}${k === "notes" && view !== "notes" ? "/" + S.noteCh : ""}" class="${k === view ? "on" : ""}" ${k === view ? 'aria-current="page"' : ""}>${t}${k === "review" && dueList().length ? `<b>${dueList().length}</b>` : ""}</a>`).join("");
   const m = $("#main");
   if ((view === "practice" || view === "exam" || view === "review") && sess && (sess.mode === view || (view === "practice" && sess.mode === "review"))) m.innerHTML = sessView();
-  else m.innerHTML = ({ home: homeView, practice: practiceView, exam: examView, review: reviewView, check: checkView, plan: planView, guide: guideView })[view]();
+  else m.innerHTML = ({ home: homeView, notes: notesView, practice: practiceView, exam: examView, review: reviewView, check: checkView, plan: planView, guide: guideView })[view]();
   const lv = lvl(S.xp); $("#lv").textContent = `Lv.${lv + 1} ${TITLES[lv]}`;
   tick();
 }
@@ -320,7 +324,7 @@ function homeView() {
   <section class="band">
     <h2>章ごとの習熟度</h2>
     <p class="note">習熟度は「直近の解答が正解だった問題」の割合。最も伸ばしたい章：<b>${esc(weak.no)} ${esc(weak.name)}</b></p>
-    <div class="chs">${CH.map(c => { const s = chStats(c.id); return `<div class="ch"><div class="chn"><span class="no">${esc(c.no)}</span><div><b>${esc(c.name)}</b><span class="note">${s.seen}/${s.total}問に解答・正答率${s.n ? s.acc + "%" : "—"}</span></div><strong>${s.mastery}%</strong></div>${bar(s.mastery)}<button data-act="ch" data-ch="${c.id}">この章を10問</button></div>`; }).join("")}</div>
+    <div class="chs">${CH.map(c => { const s = chStats(c.id); return `<div class="ch"><div class="chn"><span class="no">${esc(c.no)}</span><div><b>${esc(c.name)}</b><span class="note">${s.seen}/${s.total}問に解答・正答率${s.n ? s.acc + "%" : "—"}</span></div><strong>${s.mastery}%</strong></div>${bar(s.mastery)}<div class="row"><a class="btn" href="#notes/${c.id}">教科書を読む${(() => { const r = chRead(c.id); return r.n ? `（${r.r}/${r.n}）` : ""; })()}</a><button data-act="ch" data-ch="${c.id}">この章を10問</button></div></div>`; }).join("")}</div>
   </section>
   <section class="band two">
     <div><h2>学習の記録（12週間）</h2><div class="heat">${cells}</div><p class="note">濃いほど多く解いた日。1〜9問・10〜19問・20問以上の3段階。</p>
@@ -380,7 +384,7 @@ function sessView() {
     ${qHead(q, s.i, n)}
     <p class="qt">${esc(q.q)} <span class="need">${need}</span></p>
     ${optHtml(q, it, locked)}
-    ${locked ? `<div class="fb ${it.ok ? "ok" : "ng"}"><p class="verdict">${it.ok ? "正解" : "不正解"}</p><p>${esc(q.e)}</p>${q.tip ? `<p class="tip"><b>試験のコツ</b>${esc(q.tip)}</p>` : ""}</div>` : ""}
+    ${locked ? `<div class="fb ${it.ok ? "ok" : "ng"}"><p class="verdict">${it.ok ? "正解" : "不正解"}</p><p>${esc(q.e)}</p>${q.tip ? `<p class="tip"><b>試験のコツ</b>${esc(q.tip)}</p>` : ""}${it.ok ? "" : noteLink(q)}</div>` : ""}
     <div class="row">
       ${exam ? `<button data-act="prev" ${s.i ? "" : "disabled"}>前の問題</button><button data-act="flag" class="${it.flag ? "on" : ""}">${it.flag ? "フラグを外す" : "フラグを立てる"}</button><button class="pri" data-act="enext">${s.i < n - 1 ? "次の問題" : "見直し画面へ"}</button>`
       : locked ? `<button class="pri" data-act="next">${s.i < n - 1 ? "次の問題" : "結果を見る"}</button>` : `<button class="pri" data-act="submit" ${answered(q, it) ? "" : "disabled"}>解答する</button>`}
@@ -399,9 +403,9 @@ function resultView() {
       <p class="msg">${p >= 80 ? "見事です。この調子で、弱点の章を潰していきましょう。" : p >= 70 ? "合格圏の水準です。間違えた問題の解説を読み、理由まで説明できるようにしましょう。" : "伸びしろが見えました。間違えた問題は「復習」に自動で入っています。"}</p>
       <div class="row"><button class="pri" data-act="again">もう一度（新しい問題で）</button><button data-act="home">ホームへ</button></div></div>
     <div class="panel"><h2>ドメイン別</h2>${Object.entries(dom).filter(([, v]) => v[1]).map(([k, v]) => { const [t2, c2] = rating(pct(v[0], v[1]), v[1]); return `<div class="dom"><div class="dh"><b>${DOM[k].name}</b><span>${v[0]}/${v[1]}</span><em class="rt ${c2}">${t2}</em></div>${bar(pct(v[0], v[1]))}</div>`; }).join("")}
-      <h2>章別</h2>${Object.entries(chs).map(([k, v]) => `<div class="dom"><div class="dh"><b>${esc(CHMAP[k].no)} ${esc(CHMAP[k].name.split("：")[0])}</b><span>${v[0]}/${v[1]}</span></div>${bar(pct(v[0], v[1]))}</div>`).join("")}</div>
+      <h2>章別</h2>${Object.entries(chs).map(([k, v]) => `<div class="dom"><div class="dh"><b>${esc(CHMAP[k].no)} ${esc(CHMAP[k].name.split("：")[0])}</b><span>${v[0]}/${v[1]}</span>${v[0] < v[1] ? `<a class="sm" href="#notes/${k}">教科書で確認</a>` : ""}</div>${bar(pct(v[0], v[1]))}</div>`).join("")}</div>
   </section>
-  ${wrong.length ? `<section class="band"><h2>間違えた問題の解説（${wrong.length}問）</h2>${wrong.map(([it, j]) => { const q = qOf(it); return `<details class="rv"><summary>問${j + 1}　${esc(q.q.slice(0, 70))}…</summary>${optHtml(q, it, true)}<div class="fb ng"><p>${esc(q.e)}</p>${q.tip ? `<p class="tip"><b>試験のコツ</b>${esc(q.tip)}</p>` : ""}</div></details>`; }).join("")}</section>` : ""}`;
+  ${wrong.length ? `<section class="band"><h2>間違えた問題の解説（${wrong.length}問）</h2>${wrong.map(([it, j]) => { const q = qOf(it); return `<details class="rv"><summary>問${j + 1}　${esc(q.q.slice(0, 70))}…</summary>${optHtml(q, it, true)}<div class="fb ng"><p>${esc(q.e)}</p>${q.tip ? `<p class="tip"><b>試験のコツ</b>${esc(q.tip)}</p>` : ""}${noteLink(q)}</div></details>`; }).join("")}</section>` : ""}`;
 }
 
 function examView() {
@@ -487,12 +491,69 @@ function guideView() {
   <section class="band"><h2>覚えておく公式</h2><p class="note">2026年版の試験では計算そのものより「指標の意味と次の行動」が問われるが、意味を理解するために公式を押さえておく。</p><div class="scroll"><table class="stack"><thead><tr><th>指標</th><th>式</th><th>メモ</th></tr></thead><tbody>${window.FORMULAS.map(([a, b, c]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div></section>`;
 }
 
+// ───────── 教科書（章ごとの解説） ─────────
+const SEC = Object.fromEntries(CH.map(c => [c.pdf.split(" ")[0], c.pdf.slice(4)]));
+const srcTxt = s => { const [f, ...r] = s.split(" "); return `教材「${SEC[f] || f}」スライド ${r.join(" ")}`; };
+const ntok = s => String(s || "").match(/[ァ-ヶー・]{3,}|[A-Za-z][A-Za-z0-9&\-]{1,}|[一-龠々]{2,}/g) || [];
+const NIDX = {};
+function noteHit(q) {
+  // 問題文の用語と、解説トピックの用語（見出しの語を重く、珍しい語ほど重く）を照らし合わせて、いちばん近いトピックを選ぶ
+  const L = NOTES[q.ch]; if (!L?.length) return -1;
+  if (!NIDX[q.ch]) { const kws = L.map(t => { const m = new Map(), add = (w, wt) => m.set(w, Math.max(m.get(w) || 0, wt)); ntok(t.h).forEach(w => add(w, 3)); [t.p, t.ex, ...(t.li || []), ...(t.tb || []).flat()].forEach(x => ntok(x).forEach(w => add(w, 1))); return m; }); const df = new Map(); kws.forEach(m => m.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1))); NIDX[q.ch] = { kws, df }; }
+  const I = NIDX[q.ch], qt = new Set(ntok(q.q + (q.e || "") + (q.tip || "")));
+  let best = -1, bs = 0;
+  I.kws.forEach((m, i) => { let sc = 0; m.forEach((wt, w) => { if (qt.has(w)) sc += wt * Math.log(1 + L.length / I.df.get(w)) * Math.min(w.length, 6); }); if (sc > bs) { bs = sc; best = i; } });
+  return best;
+}
+function noteLink(q) { if (!NOTES[q.ch]) return ""; const i = noteHit(q); return `<p class="tip"><a href="#notes/${i >= 0 ? q.ch + "-" + i : q.ch}">${i >= 0 ? `教科書で確認：「${esc(NOTES[q.ch][i].h)}」` : "この章の教科書を開く"}</a></p>`; }
+function tableHtml(tb) { const [h, ...rows] = tb; return `<div class="scroll"><table class="stack nt"><thead><tr>${h.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, j) => j ? `<td>${esc(c)}</td>` : `<td><b>${esc(c)}</b></td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function topicHtml(ch, t, i, label) {
+  const k = ch + "-" + i, done = !!S.read[k];
+  return `<article class="topic ${done ? "done" : ""}" id="t-${k}">
+    <div class="th"><h3>${label ? `<span class="tag">${esc(label)}</span>` : `<span class="tn">${i + 1}</span>`}${esc(t.h)}</h3><label class="rd"><input type="checkbox" data-rd="${k}" ${done ? "checked" : ""}><span>読んだ</span></label></div>
+    ${t.p ? `<p class="np">${esc(t.p)}</p>` : ""}
+    ${t.tb ? tableHtml(t.tb) : ""}
+    ${t.li ? `<ul class="pts">${t.li.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${t.ex ? `<p class="ex"><b>試験のポイント</b>${esc(t.ex)}</p>` : ""}
+    <p class="src">${esc(srcTxt(t.src))}</p>
+  </article>`;
+}
+let noteQ = "";
+function noteSearch(q) {
+  const w = q.trim().toLowerCase(); if (!w) return "";
+  const hits = []; CH.forEach(c => (NOTES[c.id] || []).forEach((t, i) => { const all = [t.h, t.p, t.ex, ...(t.li || []), ...(t.tb || []).flat()].join(" ").toLowerCase(); if (all.includes(w)) hits.push([c, t, i]); }));
+  return hits.length ? `<p class="note">${hits.length}件のトピックが見つかりました。</p>${hits.slice(0, 30).map(([c, t, i]) => topicHtml(c.id, t, i, c.no)).join("")}` : `<p class="note">「${esc(q)}」を含むトピックは見つかりませんでした。別の言葉（例：英語の略語やカタカナ）でも試してください。</p>`;
+}
+function notesView() {
+  const ch = CHMAP[S.noteCh] ? S.noteCh : "s1", c = CHMAP[ch], L = NOTES[ch] || [], r = chRead(ch), st = chStats(ch);
+  const allN = CH.reduce((s, x) => s + chRead(x.id).n, 0), allR = CH.reduce((s, x) => s + chRead(x.id).r, 0);
+  return `<section class="band">
+    <h1>教科書</h1>
+    <p class="note">教材PDFの各章の解説を、日本語で要点に整理しました。問題を解く前のインプットと、間違えた後の確認に使ってください。読み終えたトピックに「読んだ」を付けると、5 XPが入り、進み具合が残ります。</p>
+    <div class="nsum"><span>全体の読了 ${allR}/${allN}トピック</span>${bar(pct(allR, allN))}</div>
+    <label class="nsearch"><span>キーワードで探す</span><input type="search" id="nq" placeholder="例：フロート、RACI、コンティンジェンシー予備" value="${esc(noteQ)}"></label>
+    <div id="nres">${noteSearch(noteQ)}</div>
+  </section>
+  <section class="band ${noteQ.trim() ? "hide" : ""}" id="nbody">
+    <div class="ntabs" role="tablist">${CH.map(x => { const rr = chRead(x.id); return `<button role="tab" aria-selected="${x.id === ch}" class="${x.id === ch ? "on" : ""}" data-act="nch" data-ch="${x.id}"><b>${esc(x.no)}</b><span>${rr.r}/${rr.n}</span></button>`; }).join("")}</div>
+    <div class="nhead">
+      <div><p class="k">第${esc(c.no)}章・${esc(c.eco)}</p><h2>${esc(c.name)}</h2><p class="note">${esc(c.en)}</p></div>
+      <div class="nst"><div class="dh"><b>読了</b><span>${r.r}/${r.n}</span></div>${bar(pct(r.r, r.n))}<div class="dh"><b>習熟度</b><span>${st.mastery}%</span></div>${bar(st.mastery)}<div class="row"><button class="pri" data-act="ch" data-ch="${ch}">この章を10問解く</button></div></div>
+    </div>
+    <ol class="toc">${L.map((t, i) => `<li class="${S.read[ch + "-" + i] ? "done" : ""}"><button class="lk" data-act="jump" data-k="${ch}-${i}">${esc(t.h)}</button></li>`).join("")}</ol>
+    ${L.map((t, i) => topicHtml(ch, t, i)).join("")}
+    <div class="nend"><p>${r.r === r.n ? "この章はすべて読み終えました。問題で定着を確かめましょう。" : `あと${r.n - r.r}トピックで、この章を読み終えます。`}</p><div class="row"><button class="pri" data-act="ch" data-ch="${ch}">この章を10問解く</button>${(() => { const j = CH.findIndex(x => x.id === ch); return j < CH.length - 1 ? `<button data-act="nch" data-ch="${CH[j + 1].id}">次の章へ（${esc(CH[j + 1].no)}）</button>` : ""; })()}</div></div>
+  </section>`;
+}
+
 // ───────── 操作 ─────────
 document.addEventListener("click", e => {
   const nv = e.target.closest("nav a");
   if (nv) { if (sess && sess.done) sess = null; if (nv.getAttribute("href") === location.hash) { e.preventDefault(); route(); } return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
+  if (a === "nch") { S.noteCh = b.dataset.ch; save(); history.replaceState(null, "", "#notes/" + b.dataset.ch); render(); $("#nbody")?.scrollIntoView(); return; }
+  if (a === "jump") { document.getElementById("t-" + b.dataset.k)?.scrollIntoView({ behavior: "smooth" }); return; }
   if (a === "ch") { e.preventDefault(); startSession("practice", buildPractice({ ch: b.dataset.ch, dom: "all", pat: "all", n: 10, how: "new" }), `${CHMAP[b.dataset.ch].no} ${CHMAP[b.dataset.ch].name.split("：")[0]}`); }
   else if (a === "quick") { const w = CH.map(c => [c.id, chStats(c.id)]).sort((x, y) => (x[1].mastery + x[1].acc / 10) - (y[1].mastery + y[1].acc / 10)); const ids = [...buildPractice({ ch: w[0][0], dom: "all", pat: "all", n: 5, how: "new" }), ...buildPractice({ ch: "all", dom: "all", pat: "all", n: 5, how: "weak" })]; startSession("practice", [...new Set(ids)], "今日の10問"); }
   else if (a === "startp") { const o = window._popt; startSession("practice", buildPractice(o), o.ch === "all" ? "練習" : `${CHMAP[o.ch].no} ${CHMAP[o.ch].name.split("：")[0]}`); }
@@ -526,7 +587,12 @@ document.addEventListener("change", e => {
   else if (t.id === "exam-date") { S.examDate = t.value; save(); render(); }
   else if (t.id === "start-date") { S.startDate = t.value; save(); render(); }
   else if (t.dataset.ck) { S.checks[t.dataset.ck] = t.checked; if (!t.checked) delete S.checks[t.dataset.ck]; else gainXp(5); checkBadges(); save(); render(); }
+  else if (t.dataset.rd) { const k = t.dataset.rd; if (t.checked) { if (!S.readXp[k]) { S.readXp[k] = 1; gainXp(5); } S.read[k] = Date.now(); } else delete S.read[k]; checkBadges(); save(); const y = window.scrollY; render(); window.scrollTo({ top: y }); }
   else if (t.dataset.pl !== undefined) { if (t.checked) { S.plan[t.dataset.pl] = 1; gainXp(10); } else delete S.plan[t.dataset.pl]; save(); render(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "nq") return;
+  noteQ = e.target.value; $("#nres").innerHTML = noteSearch(noteQ); $("#nbody")?.classList.toggle("hide", !!noteQ.trim());
 });
 document.addEventListener("submit", e => {
   if (e.target.id !== "mopa") return; e.preventDefault();

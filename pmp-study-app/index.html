@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PMP合格ナビ</title>
-<meta name="claude:search" content="PMP試験（2026年版ECO）の学習アプリ。章別の練習問題（状況判断・知識確認・複数選択・マッチング・自動生成の計算問題）、本試験と同じ配分の模擬試験、間隔反復の復習、受験準備チェックリスト、4週間の学習計画を備える。合格準備度、ドメイン別評価、レベル、連続学習日数、バッジで進み具合が見える、コーラルとティールの学習ダッシュボード。">
+<meta name="claude:search" content="PMP試験（2026年版ECO）の学習アプリ。章別の練習問題（状況判断・知識確認・複数選択・マッチング・自動生成の計算問題）、本試験と同じ配分の模擬試験、間隔反復の復習、受験準備チェックリスト、4週間の学習計画を備える。合格準備度、ドメイン別評価、レベル、連続学習日数、バッジで進み具合が見える、章ごとの教科書（教材の要点を日本語で整理）も備えた、セージグリーンとリネンの落ち着いた学習ダッシュボード。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#fff8f2,#17110f);--ink:light-dark(#2a1712,#fcefe9);--mute:light-dark(#7a5c53,#c4a79d);
- --line:light-dark(#f1dcd2,#3a2a25);--soft:light-dark(#fdeee6,#221916);
- --mint:#ffc94a;--onmint:#2a1712;--mintink:light-dark(#0e7c74,#5fd8c9);--field:light-dark(#f46a4b,#3f1d15);--fieldink:light-dark(#2a0c05,#ffc4b2);
- --bad:light-dark(#c42b4f,#ff8fa6);--badbg:light-dark(#fde8ec,#2e1419)}
+ --bg:light-dark(#f7f4ec,#161a15);--ink:light-dark(#2c3027,#e8e5da);--mute:light-dark(#686c5d,#a8aa9b);
+ --line:light-dark(#e2dccd,#30362d);--soft:light-dark(#efebdf,#1e231c);
+ --mint:light-dark(#dcc797,#b9a473);--onmint:#2c3027;--mintink:light-dark(#4d6a48,#a9c49c);--field:light-dark(#dde3cf,#232b20);--fieldink:light-dark(#25301f,#dbe4cd);
+ --bad:light-dark(#8c5a3e,#d6a989);--badbg:light-dark(#f2e8dd,#2a221b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -27,8 +27,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 #lv{font-size:13px;font-weight:600}#sync{font-size:13px;color:var(--mute)}
 nav{max-width:1240px;margin:0 auto;padding:6px 16px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;padding:10px 12px;font-size:15px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:6px}
-nav a.on{color:var(--ink);border-color:var(--field)}
-nav a b{background:var(--field);color:var(--bg);font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
+nav a.on{color:var(--ink);border-color:var(--mintink)}
+nav a b{background:var(--mintink);color:var(--bg);font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
 main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .hero{border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:20px 0 8px;border:1px solid var(--line)}
 .hero.slim .big{font-size:clamp(56px,9vw,96px)}
@@ -53,7 +53,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .bar{display:block;height:10px;background:var(--soft);border:1px solid var(--line);margin:6px 0;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mintink),color-mix(in srgb,var(--mintink) 60%,var(--mint)));border-radius:99px}
 .field .bar{background:rgba(255,255,255,.4);border-color:rgba(0,0,0,.12)}
-.bar.ink i{background:var(--field)}.field .bar.ink i{background:var(--fieldink)}
+.bar.ink i{background:var(--mint)}.field .bar.ink i{background:var(--fieldink)}
 .dom{margin:14px 0}
 .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dh span{color:var(--mute);font-size:13px}
 .rt{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border:1px solid currentColor;margin-left:auto}
@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .chn .no{font:700 22px/1 "Space Grotesk",sans-serif;min-width:2.2em}
 .chn div{flex:1}.chn b{display:block;font-size:15px;line-height:1.4}
 .chn strong{font:700 22px "Space Grotesk",sans-serif}
-.ch button{margin-top:8px}
+.ch button{margin-top:8px}.ch .row{margin-top:10px}.ch .row>*{margin-top:0}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;justify-content:start;overflow-x:auto;padding:4px 0}
 .heat i{width:14px;height:14px;background:var(--soft);border:1px solid var(--line)}
 .heat .h1{background:color-mix(in srgb,var(--mintink) 35%,transparent)}.heat .h2{background:color-mix(in srgb,var(--mintink) 65%,transparent)}.heat .h3{background:var(--mintink)}
@@ -147,7 +147,7 @@ details.rv .opts{margin-top:10px}
 .pd.today{border:3px solid var(--mintink)}.pd.done{opacity:.55}
 .warn{border-left:6px solid var(--bad);padding:8px 12px;background:var(--badbg)}
 .facts,.mind{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
-.facts div,.mind div{border-top:3px solid var(--field);padding-top:8px}
+.facts div,.mind div{border-top:3px solid var(--mintink);padding-top:8px}
 .facts b{font:700 26px "Space Grotesk","Noto Sans JP",sans-serif;display:block}
 .mind b{display:block}.facts span,.mind span{font-size:14px;color:var(--mute)}
 .steps{padding-left:1.4em}.steps li{margin:8px 0}.steps b{display:block}.steps span{color:var(--mute);font-size:14px}
@@ -158,6 +158,41 @@ th{font-size:13px;color:var(--mute)}
 #toast div{background:var(--mintink);color:var(--bg);padding:12px 16px;font-weight:600;font-size:14px;border-left:8px solid var(--mint);animation:in .25s ease-out}
 @keyframes in{from{transform:translateY(12px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+/* 教科書 */
+.nsum{max-width:520px;margin:12px 0}.nsum span{font-size:13px;font-weight:600}
+.nsearch{display:flex;flex-direction:column;gap:4px;max-width:520px;margin-top:12px;font-size:13px;font-weight:600}
+.nsearch input{font:16px Inter,"Noto Sans JP",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.hide{display:none}
+.ntabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.ntabs button{flex:none;flex-direction:column;gap:0;min-width:64px;border-color:var(--line);line-height:1.2}
+.ntabs button span{font-size:12px;font-weight:500;color:var(--mute)}
+.ntabs button.on{background:var(--mintink);border-color:var(--mintink);color:var(--bg)}.ntabs button.on span{color:var(--bg)}
+.nhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start;margin:20px 0 8px;padding:20px;border-radius:14px;background:var(--field);color:var(--fieldink)}
+.nhead .note{color:inherit;opacity:.8}.nhead .dh span{color:inherit;opacity:.8}
+.nhead .bar{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.nhead button.pri{background:var(--fieldink);border-color:var(--fieldink);color:var(--field)}
+.toc{margin:16px 0 8px;padding-left:1.6em;columns:2 280px;column-gap:28px}
+.toc li{break-inside:avoid;margin:2px 0}.toc li::marker{color:var(--mute);font-size:13px}
+.toc .lk{border:0;background:none;padding:4px 0;min-height:36px;font-weight:500;text-align:start;justify-content:flex-start;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.toc .lk:hover{text-decoration-color:var(--mintink)}
+.toc li.done .lk{color:var(--mute)}.toc li.done::after{content:" ✓";color:var(--mintink);font-weight:700}
+.topic{border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2.5vw,26px);margin:14px 0;background:var(--bg)}
+.topic.done{background:var(--soft)}
+.th{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.th h3{margin:4px auto 8px 0;font-size:19px;display:flex;align-items:baseline;gap:10px}
+.tn{flex:none;font:700 13px "Space Grotesk",sans-serif;width:26px;height:26px;border-radius:50%;background:var(--mint);color:var(--onmint);display:inline-flex;align-items:center;justify-content:center}
+.rd{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer;color:var(--mute)}
+.rd input{width:20px;height:20px;accent-color:var(--mintink)}
+.topic.done .rd{color:var(--mintink)}
+.np{max-width:75ch;margin:4px 0 12px}
+.pts{margin:10px 0;padding-left:1.3em;max-width:80ch}.pts li{margin:6px 0}.pts li::marker{color:var(--mintink)}
+.nt{margin:10px 0}.nt th{background:var(--soft)}.nt td b{font-weight:600}
+.ex{margin:12px 0 4px;padding:10px 14px;border-left:5px solid var(--mint);background:color-mix(in srgb,var(--mint) 18%,var(--bg));border-radius:0 10px 10px 0}
+.ex b{display:block;font-size:13px;color:var(--mute)}
+.src{font-size:12px;color:var(--mute);margin:10px 0 0}
+.nend{margin-top:20px;padding:18px;border:1px dashed var(--line);border-radius:14px}.nend p{margin:0;font-weight:600}
+.dh a.sm{margin-left:auto;font-size:13px}
+@media(max-width:700px){.nhead{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.hero,.band.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
  .mr{grid-template-columns:minmax(0,1fr)}.pd{grid-template-columns:minmax(0,1fr)}.kpis b{font-size:26px}.hist>div{grid-template-columns:6.5em 3.5em minmax(0,1fr)}}
@@ -173,6 +208,7 @@ th{font-size:13px;color:var(--mute)}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="questions.js"></script>
 <script src="content.js"></script>
+<script src="notes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
